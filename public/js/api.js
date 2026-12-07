@@ -1,4 +1,7 @@
-// Client HTTP minimal pour l'API DAILY.
+// Accès aux données de DAILY. Tout se passe dans le navigateur (voir core/routes.js) :
+// il n'y a pas de serveur à joindre.
+import { handle } from './core/routes.js';
+
 export class ApiError extends Error {
   constructor(status, message, code) {
     super(message);
@@ -8,22 +11,15 @@ export class ApiError extends Error {
 }
 
 export async function api(path, { method = 'GET', body } = {}) {
-  let res;
   try {
-    res = await fetch('/api' + path, {
-      method,
-      headers: body ? { 'Content-Type': 'application/json' } : {},
-      body: body ? JSON.stringify(body) : undefined,
-      credentials: 'same-origin',
-    });
-  } catch {
-    throw new ApiError(0, 'Connexion au serveur impossible. Vérifie qu’il est bien lancé.');
+    const out = await handle(method, path, body ? JSON.parse(JSON.stringify(body)) : {});
+    // Copie : les vues ne modifient jamais l'état enregistré par erreur.
+    return JSON.parse(JSON.stringify(out ?? {}));
+  } catch (err) {
+    if (err.status) throw new ApiError(err.status, err.message, err.code);
+    console.error(err);
+    throw new ApiError(500, 'Erreur inattendue.');
   }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new ApiError(res.status, data.error || 'Erreur inattendue.', data.code);
-  }
-  return data;
 }
 
 export const get = (p) => api(p);

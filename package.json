@@ -5,8 +5,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "start": "node server/index.js",
-    "dev": "node --watch server/index.js"
+    "start": "node scripts/dev.js",
+    "news": "node scripts/build-news.js"
   },
   "engines": {
     "node": ">=20.12"

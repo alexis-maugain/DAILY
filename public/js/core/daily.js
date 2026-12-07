@@ -1,10 +1,10 @@
 // Logique « quotidienne » : programme du jour, quiz, progression, badges, répétition espacée.
-import { LESSONS } from '../content/lessons.js';
-import { WORDS, ARTICLES, CHALLENGES } from '../content/english.js';
-import { FACTS } from '../content/facts.js';
-import { CONNECTIONS } from '../content/connections.js';
+import { LESSONS } from '../../content/lessons.js';
+import { WORDS, ARTICLES, CHALLENGES } from '../../content/english.js';
+import { FACTS } from '../../content/facts.js';
+import { CONNECTIONS } from '../../content/connections.js';
 
-export const TZ = process.env.DAILY_TIMEZONE || 'Europe/Paris';
+export const TZ = 'Europe/Paris';
 
 export function todayKey(d = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);

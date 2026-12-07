@@ -2,11 +2,13 @@
 
 Application web d’apprentissage quotidien : 15 minutes par jour pour suivre l’actualité, apprendre un sujet de culture générale et progresser en anglais du niveau B2 vers le niveau C1.
 
+En ligne : **https://alexis-maugain.github.io/DAILY/**
+
 - **Aucune clé d’API, aucune IA, aucun compte.** Tu ouvres l’application et tu commences.
 - L’accueil montre directement ce que tu apprends aujourd’hui : l’innovation du jour, le sujet du jour, les 10 mots anglais, l’article en anglais, une anecdote, puis le quiz.
-- Ta progression (étapes faites, vocabulaire, quiz) est enregistrée sur ton ordinateur, dans `data/db.json`.
+- Ta progression (étapes faites, vocabulaire, quiz) est enregistrée dans ton navigateur. Elle n’est pas partagée entre ton ordinateur et ton téléphone.
 
-## Démarrer
+## Lancer en local
 
 Prérequis : **Node.js 20.12 ou plus récent** (testé avec Node 24). Aucune dépendance à installer.
 
@@ -15,13 +17,13 @@ cd "C:\Users\Alexis\OneDrive\Documents\Projets perso\Claude\daily"
 npm start
 ```
 
-Puis ouvre http://localhost:3000.
+Puis ouvre http://localhost:3000. La version locale relit les flux toutes les 20 minutes.
 
 ## Les actualités se mettent à jour toutes seules
 
-Tant que le serveur tourne, il relit les flux RSS des rédactions **toutes les 20 minutes**, et aussi à chaque démarrage. Le bouton « Actualiser » de l’onglet Explorer force une mise à jour, au plus une par minute. Pas besoin de clé : ces flux sont publics et gratuits.
+En ligne, GitHub Actions relit les flux RSS des rédactions **toutes les heures** (et à chaque push), écrit `data/news.json` puis republie le site sur GitHub Pages. Pas besoin de clé : ces flux sont publics et gratuits. Le bouton « Actualiser » de l’onglet Explorer recharge le dernier `news.json` publié.
 
-Si le serveur est éteint, rien n’est récupéré. Dès que tu le relances, il charge les articles publiés pendant les 7 derniers jours.
+GitHub met en pause les tâches planifiées d’un dépôt public après 60 jours sans aucun commit. Si les actualités ne bougent plus, relance le workflow depuis l’onglet **Actions** du dépôt (« Publier DAILY » → *Run workflow*).
 
 ### Sources (toutes en français)
 
@@ -51,22 +53,18 @@ La prononciation utilise la synthèse vocale de ton navigateur.
 - 12 leçons de culture générale complètes, avec questions, 30 anecdotes « Le savais-tu ? » et 8 connexions entre sujets.
 - Le quiz quotidien de 5 questions.
 
-## Réglages facultatifs
-
-Copie `.env.example` en `.env` pour changer le port, la fréquence de mise à jour ou le fuseau horaire. Par défaut, l’application n’est accessible que depuis cet ordinateur. Mets `HOST=0.0.0.0` pour l’ouvrir depuis ton téléphone sur le même Wi-Fi : n’importe qui sur ce réseau pourra alors y accéder, puisqu’il n’y a pas de compte.
-
 ## Architecture
 
 ```
 daily/
-├── server/            Serveur Node sans dépendance
-│   ├── index.js       Routes de l'API, fichiers statiques, mise à jour automatique
-│   ├── news.js        Lecture des flux RSS, tri, fraîcheur, catégories
-│   ├── daily.js       Programme du jour, 10 mots, quiz, répétition espacée
-│   ├── profile.js     Progression locale
-│   └── db.js          Stockage JSON dans data/db.json
-├── content/           Contenus éditoriaux (leçons, anecdotes, anglais, words.js = 150 mots)
-└── public/            Interface (HTML, CSS, JavaScript natif)
+├── .github/workflows/deploy.yml   Actualités toutes les heures + publication GitHub Pages
+├── scripts/
+│   ├── fetch-news.js    Lecture des flux RSS, fraîcheur, catégories
+│   ├── build-news.js    Écrit public/data/news.json
+│   └── dev.js           Version locale (npm start)
+└── public/              Le site publié
+    ├── content/         Contenus (leçons, anecdotes, anglais, words.js = 150 mots)
+    └── js/core/         Logique de l’app : programme, 10 mots, quiz, sélection des actualités, progression
 ```
 
-Pour repartir de zéro, supprime `data/db.json`.
+Pour repartir de zéro, efface les données du site dans ton navigateur.
