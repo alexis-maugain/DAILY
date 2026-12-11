@@ -5,7 +5,7 @@ Application web d’apprentissage quotidien : 15 minutes par jour pour suivre l�
 En ligne : **https://alexis-maugain.github.io/DAILY/**
 
 - **Aucune clé d’API, aucune IA, aucun compte.** Tu ouvres l’application et tu commences.
-- L’accueil : bonjour, la date et la météo (Open-Meteo, sans clé ; ville au choix), une citation célèbre en anglais, 3 actualités récentes, le sujet du jour à apprendre, une technologie ou un projet à découvrir, et des projets de design et de créativité.
+- L’accueil : bonjour, la date et la météo (Open-Meteo, sans clé) de ta position actuelle si tu l’autorises, sinon de Nantes, ou d’une ville au choix, une citation célèbre en anglais, 3 actualités récentes, le sujet du jour à apprendre, une technologie ou un projet à découvrir, et des projets de design et de créativité.
 - Ta progression (étapes faites, vocabulaire, quiz) est enregistrée dans ton navigateur. Elle n’est pas partagée entre ton ordinateur et ton téléphone.
 
 ## Lancer en local

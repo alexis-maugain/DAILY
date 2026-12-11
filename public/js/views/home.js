@@ -1,5 +1,5 @@
 import { get } from '../api.js';
-import { getWeather, findCity } from '../weather.js';
+import { getWeather, findCity, resolveCity, savedCity, useMyPosition } from '../weather.js';
 import { esc, icon, cover, newsImage, freshness, catLabel, loading, errorBox, copyText, shareText, toast } from '../ui.js';
 import { store, markDone } from '../app.js';
 import { renderNews } from './explore.js';
@@ -102,22 +102,25 @@ function discoverCard(it) {
 
 async function mountWeather(box) {
   const render = async () => {
+    box.innerHTML = '<span class="muted small">Météo…</span>';
     try {
-      const w = await getWeather();
-      box.innerHTML = `<div class="w-main"><span class="w-emoji">${w.emoji}</span><span class="w-temp">${w.temp}°</span></div><div class="w-info"><div><strong>${esc(w.city)}</strong> · ${esc(w.label)}</div><div class="muted small">Max ${w.max}° · Min ${w.min}°${w.rain !== null ? ` · Pluie ${w.rain} %` : ''}</div><button class="w-change" data-city>Changer de ville</button></div>`;
+      const w = await getWeather(await resolveCity());
+      const note = { position: `${icon('globe', 12)} Ta position`, défaut: 'Position non autorisée : Nantes par défaut', choisie: '' }[w.from];
+      box.innerHTML = `<div class="w-main"><span class="w-emoji">${w.emoji}</span><span class="w-temp">${w.temp}°</span></div><div class="w-info"><div><strong>${esc(w.city)}</strong> · ${esc(w.label)}</div><div class="muted small">Max ${w.max}° · Min ${w.min}°${w.rain !== null ? ` · Pluie ${w.rain} %` : ''}</div>${note ? `<div class="muted small w-note">${note}</div>` : ''}<button class="w-change" data-city>Changer de ville</button></div>`;
     } catch {
       box.innerHTML = `<div class="w-info"><div class="muted small">Météo indisponible pour le moment.</div><button class="w-change" data-city>Changer de ville</button></div>`;
     }
     box.querySelector('[data-city]').onclick = ask;
   };
   const ask = () => {
-    box.innerHTML = `<form class="w-form"><input name="q" placeholder="Ta ville" required autofocus /><button class="btn btn-primary btn-sm">OK</button></form>`;
+    box.innerHTML = `<form class="w-form"><input name="q" placeholder="Ta ville" required autofocus /><button class="btn btn-primary btn-sm">OK</button></form><button class="w-change" data-here>${savedCity() ? 'Revenir à ma position' : 'Annuler'}</button>`;
     box.querySelector('form').onsubmit = async (e) => {
       e.preventDefault();
       const c = await findCity(new FormData(e.currentTarget).get('q')).catch(() => null);
       if (!c) toast('Ville introuvable.');
       render();
     };
+    box.querySelector('[data-here]').onclick = () => { useMyPosition(); render(); };
   };
   render();
 }

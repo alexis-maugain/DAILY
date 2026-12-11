@@ -1,6 +1,8 @@
-// Météo du jour via Open-Meteo (gratuit, sans clé). La ville choisie est gardée dans le navigateur.
+// Météo du jour via Open-Meteo (gratuit, sans clé).
+// Ville : celle choisie à la main si tu en as choisi une, sinon ta position actuelle
+// (le navigateur demande l'autorisation), sinon Nantes.
 const KEY = 'daily.city.v1';
-const DEFAULT = { name: 'Paris', lat: 48.85, lon: 2.35 };
+export const DEFAULT = { name: 'Nantes', lat: 47.22, lon: -1.55 };
 
 const CODES = {
   0: ['Ciel dégagé', '☀️'], 1: ['Plutôt dégagé', '🌤️'], 2: ['Partiellement nuageux', '⛅'], 3: ['Couvert', '☁️'],
@@ -12,8 +14,13 @@ const CODES = {
   95: ['Orage', '⛈️'], 96: ['Orage avec grêle', '⛈️'], 99: ['Orage avec grêle', '⛈️'],
 };
 
-export function getCity() {
-  try { return JSON.parse(localStorage.getItem(KEY)) || DEFAULT; } catch { return DEFAULT; }
+// Ville choisie à la main, ou null pour suivre la position actuelle.
+export function savedCity() {
+  try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
+}
+
+export function useMyPosition() {
+  localStorage.removeItem(KEY);
 }
 
 export async function findCity(query) {
@@ -26,13 +33,46 @@ export async function findCity(query) {
   return city;
 }
 
-export async function getWeather(city = getCity()) {
+function currentPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('indisponible'));
+    navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000, maximumAge: 30 * 60_000 });
+  });
+}
+
+// Nom de la ville correspondant à la position (BigDataCloud, service gratuit prévu pour être appelé depuis le navigateur).
+async function cityName(lat, lon) {
+  try {
+    const u = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=fr`;
+    const j = await (await fetch(u)).json();
+    return j.city || j.locality || 'Ma position';
+  } catch {
+    return 'Ma position';
+  }
+}
+
+// Renvoie la ville à utiliser et d'où elle vient : 'choisie', 'position' ou 'défaut'.
+export async function resolveCity() {
+  const saved = savedCity();
+  if (saved) return { ...saved, from: 'choisie' };
+  try {
+    const p = await currentPosition();
+    // Position arrondie à ~1 km : assez pour la météo, sans transmettre l'adresse exacte.
+    const lat = Math.round(p.coords.latitude * 100) / 100;
+    const lon = Math.round(p.coords.longitude * 100) / 100;
+    return { name: await cityName(lat, lon), lat, lon, from: 'position' };
+  } catch {
+    return { ...DEFAULT, from: 'défaut' };
+  }
+}
+
+export async function getWeather(city) {
   const u = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`;
   const j = await (await fetch(u)).json();
-  const code = j.current?.weather_code;
-  const [label, emoji] = CODES[code] || ['', '🌡️'];
+  const [label, emoji] = CODES[j.current?.weather_code] || ['', '🌡️'];
   return {
     city: city.name,
+    from: city.from,
     temp: Math.round(j.current.temperature_2m),
     label,
     emoji,

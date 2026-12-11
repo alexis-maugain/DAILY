@@ -517,7 +517,9 @@ code { font-size: .85em; background: var(--sand-2); padding: .1em .35em; border-
 .w-temp { font: 600 34px/1 var(--serif); }
 .w-info { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
 .w-change { align-self: flex-start; border: 0; background: none; padding: 0; margin-top: 2px; color: var(--accent-ink); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }
+.weather { flex-wrap: wrap; }
 .w-form { display: flex; gap: 8px; }
+.w-note { display: flex; align-items: center; gap: 4px; }
 .w-form input { font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); width: 100%; }
 .quotes { display: grid; gap: 16px; grid-template-columns: 1fr; }
 .quote-card { margin: 0; padding: 24px 26px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; }
