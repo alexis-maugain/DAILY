@@ -1,5 +1,6 @@
 import { get } from '../api.js';
-import { esc, icon, cover, newsImage, freshness, catLabel, loading, errorBox, copyText, shareText } from '../ui.js';
+import { getWeather, findCity } from '../weather.js';
+import { esc, icon, cover, newsImage, freshness, catLabel, loading, errorBox, copyText, shareText, toast } from '../ui.js';
 import { store, markDone } from '../app.js';
 import { renderNews } from './explore.js';
 
@@ -14,87 +15,111 @@ export async function renderHome(main) {
     return;
   }
   store.program = t.program;
-  const p = t.program;
-  const done = (id) => p.steps.find((s) => s.id === id)?.done;
-  const tick = (id) => (done(id) ? `<span class="done-tag">${icon('check', 13)} Fait</span>` : '');
-  const nbDone = p.steps.filter((s) => s.done).length;
+  const q = t.quote;
+  const l = t.lesson;
 
   main.innerHTML = `
-  <div class="fade-in">
-    <header class="today-head">
-      <div class="eyebrow accent">${esc(t.dateLabel)}</div>
-      <h1 class="h1">Ce que tu apprends aujourd’hui</h1>
-      <p class="muted">${p.completed ? 'Tout est fait pour aujourd’hui. À demain !' : `${nbDone} sur ${p.steps.length} · environ ${p.remaining} min restantes`}</p>
+  <div class="fade-in home">
+    <header class="hello">
+      <div>
+        <h1 class="display">Bonjour.</h1>
+        <div class="eyebrow accent" style="margin-top:8px">${esc(t.dateLabel)}</div>
+      </div>
+      <div class="weather" id="weather"><span class="muted small">Météo…</span></div>
     </header>
 
-    <div class="discover stagger">
-      ${innovationCard(t.innovation, tick('innovation'))}
-      <a class="card card-link dcard" href="#/lesson/${t.lesson.id}">
-        <div class="media tall">${cover(t.lesson.id, t.lesson.category)}</div>
-        <div class="body">
-          <span class="num">02 · LE SUJET DU JOUR ${tick('lesson')}</span>
-          <span class="eyebrow">${esc(t.lesson.kicker || catLabel(t.lesson.category))}</span>
-          <h3>${esc(t.lesson.title)}</h3>
-          <div class="foot"><span>${icon('clock', 14)} ${t.lesson.minutes} min de lecture</span>${icon('arrow', 18)}</div>
-        </div>
-      </a>
-      <a class="card card-link dcard word" href="#/english/word">
-        <div class="body">
-          <span class="num" style="color:#fff">03 · 10 MOTS ANGLAIS ${tick('word')}</span>
-          <div class="big-word" style="margin-top:8px">${esc(t.words[0].word)}</div>
-          <div class="muted">${t.words.slice(1, 4).map((w) => esc(w.word)).join(' · ')}…</div>
-          <div class="foot"><span>4 min · B2 → C1</span>${icon('arrow', 18)}</div>
-        </div>
-      </a>
-      <a class="card card-link dcard" href="#/english/read/today">
-        <div class="body">
-          <span class="num">04 · READ IN ENGLISH ${tick('english')}</span>
-          <span class="eyebrow">${esc(t.article.topic)} · niveau ${esc(t.article.level)}</span>
-          <h3>${esc(t.article.title)}</h3>
-          <p class="muted small" style="margin:0">${esc(t.article.excerpt.slice(0, 110))}…</p>
-          <div class="foot"><span>${icon('clock', 14)} ${t.article.minutes} min</span>${icon('arrow', 18)}</div>
-        </div>
-      </a>
-      <a class="card card-link dcard fact" href="#/fact">
-        <div class="body">
-          <span class="num">05 · LE SAVAIS-TU ? ${tick('fact')}</span>
-          <div class="quote-mark">“</div>
-          <h3 style="font-size:19px">${esc(t.fact.hook)}</h3>
-          <div class="foot"><span>1 min</span>${icon('arrow', 18)}</div>
-        </div>
-      </a>
-    </div>
+    <section class="quotes">
+      <figure class="quote-card">
+        <div class="eyebrow">Quote of the day</div>
+        <blockquote lang="en">“${esc(q.en)}”</blockquote>
+        <p class="qfr">${esc(q.fr)}</p>
+        <figcaption><strong>${esc(q.author)}</strong> · ${esc(q.source)}</figcaption>
+      </figure>
+    </section>
 
     <section class="section">
-      <a class="brief-banner card-link" href="#/quiz">
-        <div class="brief-sun">${icon('quiz', 28)}</div>
-        <div>
-          <div class="eyebrow accent">06 · Le quiz du jour ${tick('quiz')}</div>
-          <h3 class="h3" style="margin-top:4px">5 questions pour retenir ce que tu as appris</h3>
-          <p class="muted small" style="margin:4px 0 0">Culture générale, vocabulaire anglais et compréhension de l’article.</p>
-        </div>
-        <span class="btn btn-primary">${done('quiz') ? 'Revoir' : 'Commencer'} ${icon('arrow', 18)}</span>
-      </a>
+      <div class="section-head"><div><div class="eyebrow">Actualités</div><h2>3 informations récentes</h2></div><a class="btn btn-ghost btn-sm" href="#/explore">Toutes les actus</a></div>
+      ${t.news.length ? `<div class="grid grid-3">${t.news.map(newsCard).join('')}</div>` : `<p class="muted">Les actualités sont en cours de chargement.</p>`}
+    </section>
+
+    <section class="section">
+      <div class="grid grid-2">
+        <a class="card card-link dcard" href="#/lesson/${l.id}">
+          <div class="media wide">${cover(l.id, l.category)}</div>
+          <div class="body">
+            <span class="num">APPRENDRE · LE SUJET DU JOUR</span>
+            <span class="eyebrow">${esc(l.kicker || catLabel(l.category))}</span>
+            <h3>${esc(l.title)}</h3>
+            ${l.intro ? `<p class="muted small" style="margin:0">${esc(l.intro.slice(0, 170))}${l.intro.length > 170 ? '…' : ''}</p>` : ''}
+            <div class="foot"><span>${icon('clock', 14)} ${l.minutes} min · expliqué simplement</span>${icon('arrow', 18)}</div>
+          </div>
+        </a>
+        ${discoverCard(t.innovation)}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><div class="eyebrow">Design et créativité</div><h2>Des projets pour nourrir ton regard</h2></div></div>
+      ${t.design.length ? `<div class="grid grid-3">${t.design.map((d) => newsCard(d, true)).join('')}</div>` : `<p class="muted">Aucun projet récent trouvé dans les médias de design pour l’instant.</p>`}
     </section>
   </div>`;
+
+  mountWeather(main.querySelector('#weather'));
 }
 
-function innovationCard(it, tag = '') {
+function newsCard(it, withSummary = false) {
+  const f = freshness(it.publishedAt);
+  return `
+    <a class="card card-link dcard" href="#/news/${it.id}">
+      ${newsImage(it, 'wide')}
+      <div class="body">
+        <div class="meta"><span class="src">${esc(it.source)}</span><span class="dot"></span><span class="fresh-tag ${f.cls}">${f.label}</span></div>
+        <h3 style="font-size:18px">${esc(it.title)}</h3>
+        ${withSummary && it.summary ? `<p class="muted small" style="margin:0">${esc(it.summary.slice(0, 140))}${it.summary.length > 140 ? '…' : ''}</p>` : ''}
+      </div>
+    </a>`;
+}
+
+function discoverCard(it) {
   if (!it) {
-    return `<div class="card dcard"><div class="media wide">${cover('no-innov', 'tech')}</div><div class="body"><span class="num">01 · L’INNOVATION DU JOUR</span><h3>Les actualités sont en cours de chargement.</h3><p class="muted small">Aucune innovation récente n’a encore été trouvée dans les flux. Reviens dans quelques minutes.</p></div></div>`;
+    return `<div class="card dcard"><div class="media wide">${cover('no-innov', 'tech')}</div><div class="body"><span class="num">À DÉCOUVRIR</span><h3>Rien de nouveau pour l’instant.</h3><p class="muted small">Aucune technologie, aucun outil ni projet récent n’a encore été trouvé dans les flux. Reviens dans un moment.</p></div></div>`;
   }
   const f = freshness(it.publishedAt);
   return `
     <a class="card card-link dcard" href="#/innovation">
       ${newsImage(it, 'wide')}
       <div class="body">
-        <span class="num">01 · L’INNOVATION DU JOUR ${tag}</span>
-        <div class="meta"><span class="src">${esc(it.source)}</span><span class="dot"></span><span class="fresh-tag ${f.cls}">${f.label}</span><span class="dot"></span><span>${esc(catLabel(it.category))}</span></div>
+        <span class="num">À DÉCOUVRIR · TECHNOLOGIE, OUTIL OU PROJET</span>
+        <div class="meta"><span class="src">${esc(it.source)}</span><span class="dot"></span><span class="fresh-tag ${f.cls}">${f.label}</span></div>
         <h3>${esc(it.title)}</h3>
-        <p class="muted small" style="margin:0">${esc(it.summary.slice(0, 180))}</p>
+        <p class="muted small" style="margin:0">${esc(it.summary.slice(0, 170))}</p>
         <div class="foot"><span>${icon('clock', 14)} 3 min</span>${icon('arrow', 18)}</div>
       </div>
     </a>`;
+}
+
+// ---------- météo ----------
+
+async function mountWeather(box) {
+  const render = async () => {
+    try {
+      const w = await getWeather();
+      box.innerHTML = `<div class="w-main"><span class="w-emoji">${w.emoji}</span><span class="w-temp">${w.temp}°</span></div><div class="w-info"><div><strong>${esc(w.city)}</strong> · ${esc(w.label)}</div><div class="muted small">Max ${w.max}° · Min ${w.min}°${w.rain !== null ? ` · Pluie ${w.rain} %` : ''}</div><button class="w-change" data-city>Changer de ville</button></div>`;
+    } catch {
+      box.innerHTML = `<div class="w-info"><div class="muted small">Météo indisponible pour le moment.</div><button class="w-change" data-city>Changer de ville</button></div>`;
+    }
+    box.querySelector('[data-city]').onclick = ask;
+  };
+  const ask = () => {
+    box.innerHTML = `<form class="w-form"><input name="q" placeholder="Ta ville" required autofocus /><button class="btn btn-primary btn-sm">OK</button></form>`;
+    box.querySelector('form').onsubmit = async (e) => {
+      e.preventDefault();
+      const c = await findCity(new FormData(e.currentTarget).get('q')).catch(() => null);
+      if (!c) toast('Ville introuvable.');
+      render();
+    };
+  };
+  render();
 }
 
 export async function renderInnovation(main) {

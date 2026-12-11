@@ -245,3 +245,4 @@ export function loading(label = 'Chargement…') {
 export function errorBox(err, retry = true) {
   return `<div class="error-box"><p>${esc(err.message || err)}</p>${retry ? '<button class="btn btn-ghost" data-action="retry">Réessayer</button>' : ''}</div>`;
 }
+

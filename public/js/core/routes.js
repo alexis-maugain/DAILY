@@ -5,6 +5,7 @@ import * as daily from './daily.js';
 import * as news from './news.js';
 import { getProfile, save } from './store.js';
 import { WORDS, ARTICLES } from '../../content/english.js';
+import { QUOTES } from '../../content/quotes.js';
 
 export class HttpError extends Error {
   constructor(status, message, code) { super(message); this.status = status; this.code = code; }
@@ -74,8 +75,25 @@ route('GET', '/today', async () => {
     conversation: daily.conversationFact(key),
     connection: kmap.suggestions[0] || null,
     nextUp: kmap.nextUp[0] || null,
+    quote: QUOTES[daily.dayNumber(key) % QUOTES.length],
+    news: news.heuristicTop(3),
+    design: designOfDay(key),
   };
 });
+
+// Les projets design du jour restent les mêmes toute la journée sur cet appareil.
+function designOfDay(key) {
+  const user = getProfile();
+  const pin = user.design;
+  if (pin?.date === key) {
+    const items = pin.ids.map((id) => news.getItem(id)).filter(Boolean);
+    if (items.length === pin.ids.length && items.length) return items.map(news.publicItem);
+  }
+  const picks = news.designPicks(3);
+  if (picks.length) { user.design = { date: key, ids: picks.map((p) => p.id) }; save(); }
+  return picks;
+}
+
 
 function lessonSummary(l) {
   return { id: l.id, title: l.title, kicker: l.kicker, category: l.category, minutes: l.minutes || 4, intro: l.intro, tags: l.tags };

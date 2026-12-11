@@ -41,6 +41,10 @@ export const FEEDS = [
   { source: 'Maddyness', url: 'https://www.maddyness.com/feed/', cat: 'startups', country: 'France', weight: 2 },
   { source: 'Reporterre', url: 'https://reporterre.net/spip.php?page=backend', cat: 'environnement', country: 'France', weight: 2 },
   { source: 'AD Magazine', url: 'https://www.admagazine.fr/feed/rss', cat: 'design', country: 'France', weight: 2 },
+  { source: 'Journal du Design', url: 'https://www.journal-du-design.fr/feed/', cat: 'design', country: 'France', weight: 2 },
+  { source: 'Creapills', url: 'https://creapills.com/feed', cat: 'design', country: 'France', weight: 2 },
+  { source: 'Graphéine', url: 'https://www.grapheine.com/feed', cat: 'design', country: 'France', weight: 2 },
+  { source: 'Étapes', url: 'https://etapes.com/feed/', cat: 'design', country: 'France', weight: 2 },
   { source: 'Usbek & Rica', url: 'https://usbeketrica.com/fr/rss', cat: 'futur', country: 'France', weight: 2 },
 ];
 

@@ -122,3 +122,20 @@ export function pickInnovation() {
   }
   return null;
 }
+
+// Design et créativité : projets récents des médias de design (Journal du Design, Creapills, Graphéine, Étapes, AD).
+const DESIGN_NEGATIVE = words(['cadeaux?', 'soldes', 'promo\\p{L}*', 'black friday', 'shopping', 'sélection', 'horoscope', 'brèves', 'newsletter', 'recrute', 'offre d’emploi', 'podcast']);
+export function designPicks(n = 3) {
+  for (const w of [48, 168]) {
+    const pool = NEWS.items
+      .filter((it) => it.feedCat === 'design' && it.image && hoursAgo(it) <= w && !DESIGN_NEGATIVE.test(it.title))
+      .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+    // Une seule pièce par média d'abord, pour varier les regards.
+    const seen = new Set();
+    const picked = [];
+    for (const it of pool) if (!seen.has(it.source)) { seen.add(it.source); picked.push(it); }
+    for (const it of pool) if (picked.length < n && !picked.includes(it)) picked.push(it);
+    if (picked.length >= Math.min(n, 1) && (picked.length >= n || w === 168)) return picked.slice(0, n).map(publicItem);
+  }
+  return [];
+}

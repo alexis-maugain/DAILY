@@ -5,7 +5,7 @@ Application web d’apprentissage quotidien : 15 minutes par jour pour suivre l�
 En ligne : **https://alexis-maugain.github.io/DAILY/**
 
 - **Aucune clé d’API, aucune IA, aucun compte.** Tu ouvres l’application et tu commences.
-- L’accueil montre directement ce que tu apprends aujourd’hui : l’innovation du jour, le sujet du jour, les 10 mots anglais, l’article en anglais, une anecdote, puis le quiz.
+- L’accueil : bonjour, la date et la météo (Open-Meteo, sans clé ; ville au choix), une citation célèbre en anglais, 3 actualités récentes, le sujet du jour à apprendre, une technologie ou un projet à découvrir, et des projets de design et de créativité.
 - Ta progression (étapes faites, vocabulaire, quiz) est enregistrée dans ton navigateur. Elle n’est pas partagée entre ton ordinateur et ton téléphone.
 
 ## Lancer en local
@@ -27,7 +27,7 @@ GitHub met en pause les tâches planifiées d’un dépôt public après 60 jour
 
 ### Sources (toutes en français)
 
-Le Monde, France 24, RFI, franceinfo, Le Figaro, Courrier international, Les Échos, Futura, Sciences et Avenir, Numerama, 01net, Frandroid, Journal du Geek, ActuIA, Siècle Digital, Maddyness, Reporterre, AD Magazine, Usbek & Rica.
+Le Monde, France 24, RFI, franceinfo, Le Figaro, Courrier international, Les Échos, Futura, Sciences et Avenir, Numerama, 01net, Frandroid, Journal du Geek, ActuIA, Siècle Digital, Maddyness, Reporterre, AD Magazine, Usbek & Rica, et pour le design : Journal du Design, Creapills, Graphéine, Étapes.
 
 ### Règles de fraîcheur
 
@@ -48,9 +48,13 @@ Il n’y a pas de choix de niveau : tous les contenus visent le passage du B2 au
 
 La prononciation utilise la synthèse vocale de ton navigateur.
 
+## Citations
+
+- 32 citations célèbres en anglais, avec traduction et source vérifiable : une par jour.
+
 ## Autres contenus inclus
 
-- 12 leçons de culture générale complètes, avec questions, 30 anecdotes « Le savais-tu ? » et 8 connexions entre sujets.
+- 12 leçons de culture générale complètes, avec questions, 30 anecdotes « Le savais-tu ? » et des liens entre sujets.
 - Le quiz quotidien de 5 questions.
 
 ## Architecture

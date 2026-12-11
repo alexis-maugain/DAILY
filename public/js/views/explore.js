@@ -11,17 +11,15 @@ export async function renderExplore(main, tab = 'news') {
   <div class="fade-in">
     <div class="eyebrow accent">Explorer</div>
     <h1 class="display" style="margin:10px 0 6px">Le monde, <em class="serif" style="color:var(--accent-ink);font-weight:500">en ce moment.</em></h1>
-    <p class="lead" style="max-width:640px">Actualités vérifiées et datées, culture générale et liens entre tes connaissances.</p>
+    <p class="lead" style="max-width:640px">Actualités vérifiées et datées, et culture générale.</p>
     <nav class="tabs" style="margin-top:22px">
       <a href="#/explore" class="${tab === 'news' ? 'on' : ''}">Actualités & innovations</a>
       <a href="#/explore/culture" class="${tab === 'culture' ? 'on' : ''}">Culture générale</a>
-      <a href="#/explore/connexions" class="${tab === 'connexions' ? 'on' : ''}">Connexions</a>
     </nav>
     <div id="tab-body"></div>
   </div>`;
   const body = main.querySelector('#tab-body');
   if (tab === 'culture') return renderCulture(body);
-  if (tab === 'connexions') return renderConnections(body);
   return renderNewsTab(body);
 }
 
@@ -386,7 +384,7 @@ export async function renderLesson(main, id) {
     const k = await post('/knowledge', { type: 'lesson', id: l.id, title: l.title, tags: l.tags, category: l.category });
     await markDone(lessonType, activity);
     b.innerHTML = `${icon('check', 18)} Dans mes connaissances`;
-    toast(k.map.suggestions.length ? 'Ajouté ! Une nouvelle connexion est disponible.' : 'Ajouté à tes connaissances', { icon: 'check' });
+    toast('Ajouté à tes connaissances', { icon: 'check' });
   };
   main.querySelector('[data-fav]').onclick = async (e) => {
     const b = e.currentTarget;
@@ -394,53 +392,4 @@ export async function renderLesson(main, id) {
     b.classList.toggle('on', s.saved);
     toast(s.saved ? 'Ajouté à tes sujets favoris' : 'Retiré des favoris');
   };
-}
-
-// =============== CONNEXIONS ===============
-
-async function renderConnections(body) {
-  body.innerHTML = loading();
-  const m = await get('/knowledge/map');
-  if (!m.nodes.length) {
-    body.innerHTML = `<div class="empty" style="margin-top:30px">${icon('link', 44)}<h3 class="h3" style="color:var(--ink);margin:10px 0">Ta carte des connaissances est vide</h3><p>Lis un sujet de culture générale ou une actualité, puis touche « Ajouter à mes connaissances ». DAILY reliera progressivement tes découvertes entre elles.</p><a class="btn btn-primary" href="#/lesson/today">Commencer par le sujet du jour</a></div>`;
-    return;
-  }
-  body.innerHTML = `
-    <section class="section" style="margin-top:30px">
-      <div class="section-head"><div><div class="eyebrow">Ta carte personnelle</div><h2>${m.nodes.length} notion${m.nodes.length > 1 ? 's' : ''}, ${m.links.length} lien${m.links.length > 1 ? 's' : ''}</h2></div></div>
-      <div class="kmap">${mapSvg(m)}</div>
-      <p class="small muted" style="margin-top:10px">Les points orange sont tes découvertes ; les étiquettes au centre sont les notions qu’elles partagent.</p>
-    </section>
-    ${m.suggestions.length ? `<section class="section"><div class="section-head"><div><div class="eyebrow">Ce qui relie tes découvertes</div><h2>Connexions</h2></div></div><div class="grid grid-2">${m.suggestions.map((s) => `
-      <div class="card conn-card"><div class="pair">${esc(s.aTitle)} <span class="x">×</span> ${esc(s.bTitle)}</div><h3 class="h3">${esc(s.title)}</h3><div class="muted" style="margin-top:10px">${paragraphs(s.text)}</div></div>`).join('')}</div></section>` : ''}
-    ${m.pairs.length ? `<section class="section"><div class="section-head"><div><div class="eyebrow">Notions partagées</div><h2>Liens à explorer</h2></div></div><div class="grid grid-2">${m.pairs.map((p, i) => `
-      <div class="card conn-card"><div class="pair">${esc(p.aTitle)} <span class="x">×</span> ${esc(p.bTitle)}</div><div class="meta">Notions communes : ${p.shared.map((s) => `<span class="pill">${esc(s)}</span>`).join(' ')}</div></div>`).join('')}</div></section>` : ''}
-    ${m.nextUp.length ? `<section class="section"><div class="section-head"><div><div class="eyebrow">Pour enrichir ta carte</div><h2>Prochains sujets conseillés</h2></div></div><div class="grid grid-3">${m.nextUp.map((n) => `<a class="card card-link card-pad" href="#/lesson/${n.lessonId}"><div class="eyebrow accent">${esc(n.link)}</div><h3 class="h3" style="margin:8px 0">${esc(n.title)}</h3><p class="small muted" style="margin:0">Se relie à « ${esc(n.because)} »</p></a>`).join('')}</div></section>` : ''}`;
-}
-
-function mapSvg(m) {
-  const W = 900, H = 520, cx = W / 2, cy = H / 2;
-  const tags = m.tags.slice(0, 10);
-  const tagPos = {};
-  tags.forEach((t, i) => {
-    const a = (i / tags.length) * Math.PI * 2 - Math.PI / 2;
-    const rad = tags.length > 1 ? 120 : 0;
-    tagPos[t.tag] = [cx + Math.cos(a) * rad * 1.5, cy + Math.sin(a) * rad];
-  });
-  const nodes = m.nodes.map((n, i) => {
-    const a = (i / m.nodes.length) * Math.PI * 2 - Math.PI / 2 + 0.2;
-    return { ...n, x: cx + Math.cos(a) * 380, y: cy + Math.sin(a) * 210 };
-  });
-  let edges = '';
-  nodes.forEach((n) => n.tags.forEach((t) => { if (tagPos[t]) edges += `<line x1="${n.x}" y1="${n.y}" x2="${tagPos[t][0]}" y2="${tagPos[t][1]}" stroke="var(--line)" stroke-width="1.4"/>`; }));
-  const tagEls = tags.map((t) => `<g><rect x="${tagPos[t.tag][0] - (t.tag.length * 3.6 + 12)}" y="${tagPos[t.tag][1] - 13}" width="${t.tag.length * 7.2 + 24}" height="26" rx="13" fill="var(--ink)"/><text x="${tagPos[t.tag][0]}" y="${tagPos[t.tag][1] + 4}" text-anchor="middle" style="fill:var(--bg);font-weight:600">${esc(t.tag)}</text></g>`).join('');
-  const nodeEls = nodes.map((n) => {
-    const href = n.type === 'lesson' ? `#/lesson/${n.id}` : n.type === 'news' ? `#/news/${n.id}` : '#';
-    const label = n.title.length > 34 ? n.title.slice(0, 32) + '…' : n.title;
-    const anchor = n.x < cx - 40 ? 'end' : n.x > cx + 40 ? 'start' : 'middle';
-    const dx = anchor === 'end' ? -16 : anchor === 'start' ? 16 : 0;
-    const dy = anchor === 'middle' ? (n.y < cy ? -16 : 24) : 4;
-    return `<a href="${href}" class="node"><circle cx="${n.x}" cy="${n.y}" r="10" fill="${n.type === 'lesson' ? 'var(--accent)' : 'var(--surface)'}" stroke="var(--accent)" stroke-width="2.5"/><text x="${n.x + dx}" y="${n.y + dy}" text-anchor="${anchor}">${esc(label)}</text></a>`;
-  }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Carte des connaissances">${edges}${tagEls}${nodeEls}</svg>`;
 }

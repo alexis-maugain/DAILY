@@ -507,3 +507,21 @@ code { font-size: .85em; background: var(--sand-2); padding: .1em .35em; border-
 .wex .en { font-style: italic; }
 .wex .fr { color: var(--muted); font-size: 14px; margin-top: 2px; }
 .link-say { flex: none; border: 0; background: var(--sand-2); color: var(--ink); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
+
+/* Accueil : bonjour, météo, citations */
+.hello { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin: 4px 0 26px; }
+.hello .display { margin: 0; }
+.weather { display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-height: 72px; }
+.w-main { display: flex; align-items: center; gap: 6px; }
+.w-emoji { font-size: 30px; line-height: 1; }
+.w-temp { font: 600 34px/1 var(--serif); }
+.w-info { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.w-change { align-self: flex-start; border: 0; background: none; padding: 0; margin-top: 2px; color: var(--accent-ink); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }
+.w-form { display: flex; gap: 8px; }
+.w-form input { font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); width: 100%; }
+.quotes { display: grid; gap: 16px; grid-template-columns: 1fr; }
+.quote-card { margin: 0; padding: 24px 26px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; }
+.quote-card blockquote { margin: 12px 0 8px; font: 500 clamp(20px, 2.2vw, 26px)/1.3 var(--serif); letter-spacing: -.01em; }
+.quote-card .qfr { margin: 0 0 12px; color: var(--muted); }
+.quote-card figcaption { margin-top: auto; font-size: 13px; color: var(--ink-2); }
+.quote-card .btn { align-self: flex-start; }
