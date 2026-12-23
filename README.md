@@ -12,12 +12,6 @@ En ligne : **https://alexis-maugain.github.io/DAILY/**
 
 Prérequis : **Node.js 20.12 ou plus récent** (testé avec Node 24). Aucune dépendance à installer.
 
-```powershell
-cd "C:\Users\Alexis\OneDrive\Documents\Projets perso\Claude\daily"
-npm start
-```
-
-Puis ouvre http://localhost:3000. La version locale relit les flux toutes les 20 minutes.
 
 ## Les actualités se mettent à jour toutes seules
 
